@@ -1,0 +1,5 @@
+{
+  "text.autoconfig.customisable-max-health.title": "Customisable Max Health",
+  "text.autoconfig.customisable-max-health.option.maxHealth": "Max Health",
+  "text.autoconfig.customisable-max-health.option.maxHealth.@Tooltip": "Sets the base maximum health of the player. Vanilla default is 20.0 (10 hearts)."
+}
