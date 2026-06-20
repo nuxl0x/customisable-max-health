@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.entity.attribute.EntityAttributes
 import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.stat.Stats
-import net.minecraft.util.Identifier
 import org.slf4j.LoggerFactory
 
 object CustomisableMaxHealth : ModInitializer {
@@ -24,21 +23,22 @@ object CustomisableMaxHealth : ModInitializer {
 		config = AutoConfig.getConfigHolder(CustomisableMaxHealthConfig::class.java).config
 
 		ServerPlayConnectionEvents.JOIN.register { handler, _, _ ->
-			applyMaxHealth(handler.player, isRespawn = false)
+			val isFirstJoin = handler.player.statHandler.getStat(Stats.CUSTOM.getOrCreateStat(Stats.LEAVE_GAME)) == 0
+			applyMaxHealth(handler.player, forceMaxHealth = isFirstJoin)
 		}
 
 		ServerPlayerEvents.AFTER_RESPAWN.register { _, player, _ ->
-			applyMaxHealth(player, isRespawn = true)
+			applyMaxHealth(player, forceMaxHealth = true)
 		}
 
+		Commands.registerCommands()
 	}
 
-	private fun applyMaxHealth(player: ServerPlayerEntity, isRespawn: Boolean) {
+	fun applyMaxHealth(player: ServerPlayerEntity, forceMaxHealth: Boolean) {
 		player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH)?.let { maxHealth ->
 			maxHealth.baseValue = config.maxHealth
-			val isFirstJoin = player.statHandler.getStat(Stats.CUSTOM.getOrCreateStat(Stats.LEAVE_GAME)) == 0
 
-			if (isRespawn || isFirstJoin) {
+			if (forceMaxHealth) {
 				player.health = player.maxHealth
 			} else {
 				if (player.health > player.maxHealth) {
